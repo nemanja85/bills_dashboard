@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BillModal } from "./BillModal";
 
 describe("BillModal", () => {
@@ -27,6 +27,7 @@ describe("BillModal", () => {
 	});
 
 	it("does not render the modal content when open prop is false", () => {
+		//@ts-ignore
 		render(<BillModal open={false} onClose={mockOnClose} bill={mockBill} />);
 
 		expect(screen.queryByRole("presentation")).not.toBeInTheDocument();
