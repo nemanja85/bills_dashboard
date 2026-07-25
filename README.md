@@ -16,11 +16,13 @@ A modern, responsive dashboard for tracking and managing recurring bills, built 
 
 ## 🛠️ Tech Stack
 
-| **React 18** | UI library |
-| **TypeScript** | Type-safe development |
-| **Vite** | Next-generation build tool |
-| **Material UI v5** | Component library |
-| **ESLint** | Code linting |
+| Technology | Badge | Description |
+| :--- | :---: | :--- |
+| **React** | ![React](https://img.shields.io/badge/React-18.3-61DAFB?logo=react) | Declarative, component-based UI library |
+| **TypeScript** | ![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?logo=typescript) | Typed JavaScript for better DX and reliability |
+| **Vite** | ![Vite](https://img.shields.io/badge/Vite-5.0-646CFF?logo=vite) | Next-gen frontend tooling with instant HMR |
+| **Material UI** | ![MUI](https://img.shields.io/badge/MUI-5.0-007FFF?logo=mui) | Comprehensive UI component library |
+| **ESLint** | ![ESLint](https://img.shields.io/badge/ESLint-8.0-4B32C3?logo=eslint) | Static code analysis for quality and consistency |
 
 ---
 
