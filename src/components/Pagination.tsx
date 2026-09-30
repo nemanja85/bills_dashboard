@@ -1,15 +1,17 @@
-import { Pagination as MuiPagination } from "@mui/material";
-type SizePaginationOptions = "small" | "medium" | "large";
-type ColorPaginationOptions = "primary" | "secondary" | "standard";
+import {
+	Pagination as MuiPagination,
+	type PaginationProps as MuiPaginationProps,
+} from "@mui/material";
+import type React from "react";
 
 type PaginationProps = {
 	count: number;
-	variant: "outlined" | undefined;
-	shape: "rounded" | undefined;
-	color: ColorPaginationOptions;
-	size: SizePaginationOptions;
 	page: number;
-	onChange: (event: React.ChangeEvent, value: string) => void;
+	onChange: (event: React.ChangeEvent<unknown>, value: number) => void;
+	variant?: MuiPaginationProps["variant"];
+	shape?: MuiPaginationProps["shape"];
+	color?: MuiPaginationProps["color"];
+	size?: MuiPaginationProps["size"];
 };
 
 export const Pagination = ({
@@ -29,7 +31,6 @@ export const Pagination = ({
 			shape={shape}
 			size={size}
 			color={color}
-			//@ts-ignore
 			onChange={onChange}
 		/>
 	);

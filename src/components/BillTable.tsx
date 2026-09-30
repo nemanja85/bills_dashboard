@@ -1,12 +1,16 @@
 import StarIcon from "@mui/icons-material/Star";
 import {
+	Alert,
 	Box,
+	CircularProgress,
 	Container,
 	FormControl,
+	IconButton,
 	InputLabel,
 	MenuItem,
 	Paper,
 	Select,
+	type SelectChangeEvent,
 	Tab,
 	Table,
 	TableBody,
@@ -17,30 +21,25 @@ import {
 	Tabs,
 	Typography,
 } from "@mui/material";
-import IconButton from "@mui/material/IconButton";
-import React, {
-	Fragment,
-	useEffect,
-	useMemo,
-	useState,
-	type ChangeEvent,
-} from "react";
+import type React from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { useBills } from "../hooks/useBills";
 import {
 	type BillFavoriteProps,
-	type BillTableProps,
-	type GetBillsResponse,
 	type BillProps,
+	type BillTableProps,
 } from "../types";
 import { BillModal } from "./BillModal";
 import { Pagination } from "./Pagination";
 
-const tabs = {
-	"border-bottom": "1px solid #2196f3",
-	"margin-bottom": "30px",
+const RECORDS_PER_PAGE = 10;
+
+const tabsStyle = {
+	borderBottom: "1px solid #2196f3",
+	marginBottom: "30px",
 };
 
-const tableContainer = {
+const tableContainerStyle = {
 	padding: 1,
 	backgroundColor: "#2196f3",
 	color: "#1565c0",
@@ -93,9 +92,7 @@ const mockUpdateFavoriteStatus = async (
 export const BillTable = ({ onRowClick }: BillTableProps) => {
 	const { error, isLoading, data } = useBills();
 	const [isModalOpen, setIsModalOpen] = useState(false);
-	const [selectedBill, setSelectedBill] = useState<GetBillsResponse | null>(
-		null,
-	);
+	const [selectedBill, setSelectedBill] = useState<BillProps | null>(null);
 
 	const [filterStatus, setFilterStatus] = useState<string>("");
 	// 0: All Bills, 1: Favorited Bills
@@ -122,7 +119,7 @@ export const BillTable = ({ onRowClick }: BillTableProps) => {
 		}
 	}, [favoritedBills]);
 
-	const handleRowClick = (bill: GetBillsResponse) => {
+	const handleRowClick = (bill: BillProps) => {
 		setSelectedBill(bill);
 		setIsModalOpen(true);
 		if (onRowClick) {
@@ -130,17 +127,16 @@ export const BillTable = ({ onRowClick }: BillTableProps) => {
 		}
 	};
 
-	const RECORDS_PER_PAGE = 10;
-
 	const handleCloseModal = () => {
 		setIsModalOpen(false);
 		setSelectedBill(null);
 	};
 
-	const handleFilterChange = (event: React.ChangeEvent<{ value: string }>) => {
+	const handleFilterChange = (event: SelectChangeEvent<string>) => {
 		setFilterStatus(event.target.value);
 		setCurrentPage(1);
 	};
+
 	const handleToggleFavorite = async ({
 		event,
 		billNo,
@@ -149,10 +145,11 @@ export const BillTable = ({ onRowClick }: BillTableProps) => {
 		event.stopPropagation();
 
 		const newFavoritedBills = new Set(favoritedBills);
-
-		isFavorited
-			? newFavoritedBills.delete(billNo)
-			: newFavoritedBills.add(billNo);
+		if (isFavorited) {
+			newFavoritedBills.delete(billNo);
+		} else {
+			newFavoritedBills.add(billNo);
+		}
 
 		setFavoritedBills(newFavoritedBills);
 
@@ -195,14 +192,17 @@ export const BillTable = ({ onRowClick }: BillTableProps) => {
 		const startIndex = (currentPage - 1) * RECORDS_PER_PAGE;
 		const endIndex = startIndex + RECORDS_PER_PAGE;
 		return filteredAndTabbedBills.slice(startIndex, endIndex);
-	}, [filteredAndTabbedBills, currentPage, RECORDS_PER_PAGE]);
+	}, [filteredAndTabbedBills, currentPage]);
 
 	const uniqueBillStatuses = useMemo(() => {
-		if (!data) return [];
 		const statuses = new Set<string>();
-		data.bills.forEach((bill) => statuses.add(bill.status));
+		for (const bill of allBills) {
+			if (bill.status) {
+				statuses.add(bill.status);
+			}
+		}
 		return Array.from(statuses).sort();
-	}, [data?.bills]);
+	}, [allBills]);
 
 	const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
 		setCurrentTab(newValue);
@@ -210,25 +210,42 @@ export const BillTable = ({ onRowClick }: BillTableProps) => {
 		setCurrentPage(1);
 	};
 
-	const handlePageChange = (_: ChangeEvent, value: number) => {
+	const handlePageChange = (_: React.ChangeEvent<unknown>, value: number) => {
 		setCurrentPage(value);
 	};
 
-	if (isLoading) return <Typography>Loading Bills...</Typography>;
-	if (error)
+	if (isLoading) {
 		return (
-			<Typography color="error">
-				Error fetching bills: {error.message}
-			</Typography>
+			<Box
+				sx={{
+					display: "flex",
+					justifyContent: "center",
+					alignItems: "center",
+					py: 8,
+					gap: 2,
+				}}
+			>
+				<CircularProgress size={32} />
+				<Typography>Loading Bills...</Typography>
+			</Box>
 		);
+	}
+
+	if (error) {
+		return (
+			<Alert severity="error" sx={{ my: 3 }}>
+				Error fetching bills: {error.message}
+			</Alert>
+		);
+	}
 
 	return (
-		<Container>
+		<Container disableGutters>
 			<Box>
 				<Tabs
 					value={currentTab}
 					onChange={handleTabChange}
-					sx={{ ...tabs }}
+					sx={{ ...tabsStyle }}
 					aria-label="bill table tabs"
 				>
 					<Tab label="All Bills" />
@@ -236,7 +253,7 @@ export const BillTable = ({ onRowClick }: BillTableProps) => {
 				</Tabs>
 			</Box>
 			<Box>
-				<FormControl sx={{ my: 5, minWidth: 200 }}>
+				<FormControl sx={{ my: 3, minWidth: 200 }}>
 					<InputLabel id="bill-status-select-label">
 						Filter by Status
 					</InputLabel>
@@ -245,7 +262,6 @@ export const BillTable = ({ onRowClick }: BillTableProps) => {
 						id="bill-status-select"
 						value={filterStatus}
 						label="Filter by Status"
-						//@ts-ignore
 						onChange={handleFilterChange}
 						sx={{
 							color: "#2196f3",
@@ -256,15 +272,17 @@ export const BillTable = ({ onRowClick }: BillTableProps) => {
 								color: "#2196f3",
 							},
 							"&:hover .MuiOutlinedInput-notchedOutline": {
-								borderColor: "2196f3",
+								borderColor: "#2196f3",
 							},
 							"&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-								borderColor: "2196f3",
+								borderColor: "#2196f3",
 							},
 						}}
 						MenuProps={{
-							PaperProps: {
-								sx: { ...menuFilter },
+							slotProps: {
+								paper: {
+									sx: { ...menuFilter },
+								},
 							},
 						}}
 					>
@@ -279,9 +297,9 @@ export const BillTable = ({ onRowClick }: BillTableProps) => {
 					</Select>
 				</FormControl>
 			</Box>
-			<Box sx={{ ...tableContainer }}>
+			<Box sx={{ ...tableContainerStyle }}>
 				<TableContainer component={Paper}>
-					<Table>
+					<Table aria-label="bills table">
 						<TableHead>
 							<TableRow sx={{ width: "100%", backgroundColor: "#1883ef" }}>
 								<TableCell sx={{ ...headTableCell }}>Icon</TableCell>
@@ -292,26 +310,34 @@ export const BillTable = ({ onRowClick }: BillTableProps) => {
 							</TableRow>
 						</TableHead>
 						<TableBody sx={{ cursor: "pointer" }}>
-							{paginatedBills?.length === 0 ? (
+							{paginatedBills.length === 0 ? (
 								<TableRow sx={{ backgroundColor: "#bce0fb" }}>
 									<TableCell colSpan={5} align="center">
-										<Typography variant="h5" color="error">
+										<Typography variant="h6" color="error" sx={{ py: 2 }}>
 											No bills to display
 										</Typography>
 									</TableCell>
 								</TableRow>
 							) : (
-								paginatedBills?.map((bill, index) => {
+								paginatedBills.map((bill, index) => {
 									const isFavorited = favoritedBills.has(bill.billNo);
+									const sponsorsText =
+										bill.sponsors
+											?.map((sponsor) => sponsor.sponsor?.as?.showAs)
+											.filter(Boolean)
+											.join(", ") || "N/A";
 									return (
 										<TableRow
-											sx={{ backgroundColor: "#bce0fb" }}
-											key={bill.bill_id || index}
+											sx={{
+												backgroundColor: "#bce0fb",
+												"&:hover": { backgroundColor: "#a8d4f7" },
+											}}
+											key={bill.bill_id || bill.billNo || index}
 											onClick={() => handleRowClick(bill)}
 										>
 											<TableCell sx={{ borderBottom: "1px solid #1883ef" }}>
 												<IconButton
-													aria-label="star"
+													aria-label={`favorite-bill-${bill.billNo}`}
 													onClick={(e) =>
 														handleToggleFavorite({
 															event: e,
@@ -335,9 +361,7 @@ export const BillTable = ({ onRowClick }: BillTableProps) => {
 												{bill.status}
 											</TableCell>
 											<TableCell sx={{ ...bodyTableCell }}>
-												{bill.sponsors
-													.map((sponsor) => sponsor.sponsor.as.showAs)
-													.join(", ")}{" "}
+												{sponsorsText}
 											</TableCell>
 										</TableRow>
 									);
@@ -353,7 +377,6 @@ export const BillTable = ({ onRowClick }: BillTableProps) => {
 						<Pagination
 							count={totalPages}
 							page={currentPage}
-							// @ts-ignore
 							onChange={handlePageChange}
 							variant="outlined"
 							shape="rounded"

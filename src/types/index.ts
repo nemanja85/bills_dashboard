@@ -1,4 +1,6 @@
-type StatusOptions =
+import type React from "react";
+
+export type StatusOptions =
 	| "Current"
 	| "Withdrawn"
 	| "Enacted"
@@ -6,24 +8,39 @@ type StatusOptions =
 	| "Defeated"
 	| "Lapsed";
 
-type ShowOptions = {
+export type ShowOptions = {
 	showAs: null | string;
+};
+
+export type SponsorOptions = {
+	as: ShowOptions;
 };
 
 export type SponsorElement = {
 	sponsor: SponsorOptions;
 };
 
-type SponsorOptions = {
-	as: ShowOptions;
+export type Act = {
+	actNo?: string;
+	shortTitleEn?: string;
+	longTitleEn?: string;
+	shortTitleGa?: string;
+	longTitleGa?: string;
 };
 
-type Act = {
-	actNo: string;
-	shortTitleEn: string;
-	longTitleEn: string;
-	shortTitleGa: string;
-	longTitleGa: string;
+export type BillProps = {
+	bill_id?: string;
+	billNo: string;
+	billType: string;
+	status: StatusOptions | string;
+	sponsors: SponsorElement[];
+	act?: Act | null;
+	limit?: number;
+};
+
+export type BillCounts = {
+	billCount: number;
+	resultCount: number;
 };
 
 export type GetBillsResponse = {
@@ -35,17 +52,8 @@ export type GetBillsResponse = {
 	}[];
 };
 
-export type BillProps = GetBillsResponse & {
-	bill_id: string;
-	billNo: string;
-	billType: string;
-	status: StatusOptions;
-	sponsors: SponsorElement[];
-	act: Act;
-};
-
 export type BillTableProps = {
-	onRowClick: (bill: GetBillsResponse) => void;
+	onRowClick?: (bill: BillProps) => void;
 };
 
 export type BillFavoriteProps = {
@@ -57,12 +65,7 @@ export type BillFavoriteProps = {
 export type BillModalProps = {
 	open: boolean;
 	onClose: () => void;
-	bill: GetBillsResponse | null;
-};
-
-export type BillCounts = {
-	billCount: number;
-	resultCount: number;
+	bill: BillProps | null;
 };
 
 export type FetchedBillsData = {

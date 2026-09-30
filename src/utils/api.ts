@@ -1,7 +1,7 @@
 import axios from "axios";
 import { type FetchedBillsData, type GetBillsResponse } from "../types";
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = import.meta.env.VITE_API_URL || "https://api.oireachtas.ie";
 
 export const fetchBills = async (): Promise<FetchedBillsData> => {
 	const response = await axios.get<GetBillsResponse>(
